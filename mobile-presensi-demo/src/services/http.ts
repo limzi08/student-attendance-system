@@ -1,0 +1,119 @@
+/**
+ * Base HTTP Client
+ * Handles all HTTP requests with authentication and error handling
+ */
+import { useAuthStore } from "../stores/auth";
+import router from "../router";
+
+//export const API_BASE_URL = " https://guadalupe-hindmost-carrol.ngrok-free.dev/api";
+//export const API_BASE_URL = " https://vagueness-purposely-racism.ngrok-free.dev/api";
+
+//export const API_BASE_URL = "http://172.20.10.10:8000/api";
+//export const API_BASE_URL = "http://192.168.1.8:8000/api";
+export const API_BASE_URL = "http://192.168.1.3:8000/api";
+
+
+export const API_ORIGIN = new URL(API_BASE_URL).origin
+
+class HttpClient {
+  private baseURL: string;
+
+  constructor(baseURL: string = API_BASE_URL) {
+    this.baseURL = baseURL;
+  }
+
+  private getAuthToken(): string | null {
+    return localStorage.getItem("auth_token");
+  }
+
+  private getHeaders(includeContentType: boolean = true): HeadersInit {
+    const headers: HeadersInit = {
+      Accept: "application/json",
+      "ngrok-skip-browser-warning": "true",
+    };
+
+    if (includeContentType) {
+      headers["Content-Type"] = "application/json";
+    }
+
+    const token = this.getAuthToken();
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+
+    return headers;
+  }
+
+  private async handleResponse<T>(response: Response): Promise<T> {
+    if (response.status === 401) {
+      const authStore = useAuthStore();
+      if (router.currentRoute.value.name !== "Login") {
+        authStore.logout();
+        router.push("/Login");
+      }
+      throw new Error("session_expired.please_login_again");
+    }
+    let data: any;
+    try {
+      data = await response.json();
+    } catch (error) {
+      if (!response.ok) {
+        throw new Error(
+          `Http error: status: ${response.status} - ${response.statusText}`
+        );
+      }
+      throw error;
+    }
+    return data as T;
+  }
+
+  async get<T>(endpoint: string): Promise<T> {
+    const url = `${this.baseURL}${endpoint}`;
+
+    const response = await fetch(url, {
+      method: "GET",
+      headers: this.getHeaders(),
+    });
+
+    return this.handleResponse<T>(response);
+  }
+
+  async post<T>(endpoint: string, body?: object): Promise<T> {
+    const url = `${this.baseURL}${endpoint}`;
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: this.getHeaders(),
+      body: body ? JSON.stringify(body) : undefined,
+    });
+
+    return this.handleResponse<T>(response);
+  }
+
+  async postFormData<T>(endpoint: string, formData: FormData): Promise<T> {
+    const url = `${this.baseURL}${endpoint}`;
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: this.getHeaders(false), // Don't include Content-Type for FormData
+      body: formData,
+    });
+
+    return this.handleResponse<T>(response);
+  }
+
+  /**
+   * Convert base64 string to Blob for file uploads
+   */
+  base64ToBlob(base64: string, mimeType: string = "image/jpeg"): Blob {
+    const byteCharacters = atob(base64);
+    const byteNumbers = new Array(byteCharacters.length);
+    for (let i = 0; i < byteCharacters.length; i++) {
+      byteNumbers[i] = byteCharacters.charCodeAt(i);
+    }
+    const byteArray = new Uint8Array(byteNumbers);
+    return new Blob([byteArray], { type: mimeType });
+  }
+}
+
+export const httpClient = new HttpClient();

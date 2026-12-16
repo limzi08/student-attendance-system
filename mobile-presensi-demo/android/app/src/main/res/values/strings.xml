@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">FacePresence</string>
+    <string name="title_activity_main">FacePresence</string>
+    <string name="package_name">com.mahasiswa.presensi</string>
+    <string name="custom_url_scheme">com.mahasiswa.presensi</string>
+</resources>
