@@ -36,17 +36,18 @@
 
 | Panel Admin / Backend | Aplikasi Mobile Presensi |
 | :---: | :---: |
-| ![Backend Preview](screenshots/backend.png) | ![Mobile Preview](screenshots/mobile.png) |
+| ![Backend Preview](<img width="654" height="286" alt="image" src="https://github.com/user-attachments/assets/716ec3f8-9aaa-4ebe-a28d-ad01e796a2c0" />
+<img width="658" height="287" alt="image" src="https://github.com/user-attachments/assets/c419c950-5911-43a1-9ad4-44edcf2f73d5" />
+
+) | ![Mobile Preview](
+<img width="275" height="557" alt="image" src="https://github.com/user-attachments/assets/311449f5-2e5d-497a-814c-d156fe13a535" />
+<img width="275" height="559" alt="image" src="https://github.com/user-attachments/assets/57f0c332-b1c1-4019-ba4b-9f1265316edc" />
+
+
+) |
 
 > *Catatan: Project ini dijalankan di lingkungan pengembangan lokal. Pratinjau antarmuka dan alur kerja dapat dilihat melalui tangkapan layar di atas atau dicoba langsung secara lokal dengan panduan di bawah.*
 
 ---
 
-## ⚙️ Cara Menjalankan di Lokal
 
-### 1. Menjalankan Backend (`presensi-demo`)
-
-Masuk ke folder `presensi-demo`:
-
-```bash
-cd presensi-demo
